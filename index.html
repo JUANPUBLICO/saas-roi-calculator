@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise SaaS Value & ROI Simulator</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --dark: #0f172a;
+            --slate: #475569;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at top left, #f1f5f9, #e2e8f0);
+            color: var(--dark);
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .calc-container {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.15);
+            width: 100%;
+            max-width: 480px;
+            padding: 28px;
+            box-sizing: border-box;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        h2 {
+            font-size: 22px;
+            font-weight: 800;
+            text-align: center;
+            margin: 0 0 6px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--slate);
+            text-align: center;
+            margin: 0 0 24px 0;
+        }
+
+        .mode-selector {
+            background: var(--light);
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dark);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .input-block {
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .input-block.hidden {
+            display: none;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .counter-val {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--primary);
+            background: #eff6ff;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:active {
+            transform: scale(1.3);
+        }
+
+        .dashboard {
+            background: var(--dark);
+            color: #ffffff;
+            padding: 20px;
+            border-radius: 16px;
+            margin-top: 24px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .dash-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .dash-main-value {
+            font-size: 38px;
+            font-weight: 900;
+            text-align: center;
+            color: var(--success);
+            margin-bottom: 16px;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            border-top: 1px solid #334155;
+            padding-top: 14px;
+        }
+
+        .metric-card p {
+            margin: 0;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .metric-card h4 {
+            margin: 4px 0 0 0;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .visual-bar-container {
+            width: 100%;
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            margin-top: 16px;
+            overflow: hidden;
+        }
+
+        .visual-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            transition: width 0.4s cubic-bezier(0.1, 0.8, 0.3, 1);
+        }
+
+        /* Lead Capture Form Section */
+        .lead-form-section {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .lead-form-section label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: var(--slate);
+            text-align: center;
+        }
+
+        .email-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+            text-align: center;
+            background-color: var(--light);
+            transition: all 0.2s;
+        }
+
+        .email-input:focus {
+            border-color: var(--primary);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .cta-btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), #1d4ed8);
+            color: white;
+            text-align: center;
+            padding: 14px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 15px;
+            margin-top: 12px;
+            box-sizing: border-box;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .cta-btn:disabled {
+            background: #cbd5e1;
+            color: #94a3b8;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calc-container">
+    <h2>Value & ROI Simulator</h2>
+    <p class="subtitle">Interactive business metrics dynamically calculated</p>
+
+    <div class="mode-selector">
+        <select id="targetVariable" onchange="handleModeChange()">
+            <option value="savings">Target Output: Net Monthly Savings ($)</option>
+            <option value="payback">Target Output: Payback Period (Months)</option>
+        </select>
+    </div>
+
+    <!-- Input 1: Team Size -->
+    <div class="input-block" id="block-team">
+        <div class="label-row">
+            <label for="teamSize">Team Size / Users</label>
+            <span class="counter-val" id="val-team">10</span>
+        </div>
+        <input type="range" id="teamSize" min="1" max="100" value="10" oninput="updateMetrics()">
+    </div>
+
+    <!-- Input 2: Hours Saved (Realistic cap at 15 hours max) -->
+    <div class="input-block" id="block-hours">
+        <div class="label-row">
+            <label for="hoursSaved">Hours Saved per User / Week</label>
+            <span class="counter-val" id="val-hours">4 hrs</span>
+        </div>
+        <input type="range" id="hoursSaved" min="1" max="15" value="4" oninput="updateMetrics()">
+    </div>
+
+    <!-- Input 3: Hourly Wage (Realistic industry market baseline) -->
+    <div class="input-block" id="block-wage">
+        <div class="label-row">
+            <label for="hourlyWage">Avg. Hourly Wage ($/hr)</label>
+            <span class="counter-val" id="val-wage">$35</span>
+        </div>
+        <input type="range" id="hourlyWage" min="15" max="100" value="35" oninput="updateMetrics()">
+    </div>
+
+    <!-- Input 4: Software Cost -->
+    <div class="input-block" id="block-cost">
+        <div class="label-row">
+            <label for="softwareCost">Software Subscription Cost ($/mo)</label>
+            <span class="counter-val" id="val-cost">$299</span>
+        </div>
+        <input type="range" id="softwareCost" min="49" max="1999" value="299" step="10" oninput="updateMetrics()">
+    </div>
+
+    <!-- Advanced Live Dashboard -->
+    <div class="dashboard">
+        <div class="dash-title" id="main-display-title">Net Monthly Savings</div>
+        <div class="dash-main-value" id="main-display-value">$0</div>
+
+        <div class="metric-grid">
+            <div class="metric-card">
+                <p id="sub-title-1">Annual Value</p>
+                <h4 id="sub-val-1">$0</h4>
+            </div>
+            <div class="metric-card">
+                <p id="sub-title-2">ROI Multiplier</p>
+                <h4 id="sub-val-2">0.0x</h4>
+            </div>
+        </div>
+
+        <div class="visual-bar-container">
+            <div class="visual-bar-fill" id="barFill"></div>
+        </div>
+    </div>
+
+    <!-- Lead Capture Section -->
+    <div class="lead-form-section">
+        <label for="leadEmail">Enter business email to email full PDF report:</label>
+        <input type="email" id="leadEmail" class="email-input" placeholder="name@company.com" oninput="validateEmail()">
+        <button class="cta-btn" id="submitBtn" disabled onclick="handleSubmit()">Get Free Personalized Audit</button>
+    </div>
+</div>
+
+<script>
+    function handleModeChange() {
+        const mode = document.getElementById('targetVariable').value;
+        
+        if (mode === 'savings') {
+            document.getElementById('block-cost').classList.remove('hidden');
+            document.getElementById('main-display-title').innerText = "Net Monthly Savings";
+            document.getElementById('sub-title-1').innerText = "Annual Value";
+            document.getElementById('sub-title-2').innerText = "ROI Multiplier";
+        } else if (mode === 'payback') {
+            document.getElementById('block-cost').classList.remove('hidden');
+            document.getElementById('main-display-title').innerText = "Time to Pay Back Cost";
+            document.getElementById('sub-title-1').innerText = "Gross Labor Value";
+            document.getElementById('sub-title-2').innerText = "Efficiency Rate";
+        }
+        updateMetrics();
+    }
+
+    function updateMetrics() {
+        const team = parseInt(document.getElementById('teamSize').value);
+        const hours = parseInt(document.getElementById('hoursSaved').value);
+        const wage = parseInt(document.getElementById('hourlyWage').value);
+        const cost = parseInt(document.getElementById('softwareCost').value);
+
+        document.getElementById('val-team').innerText = team;
+        document.getElementById('val-hours').innerText = hours + ' hrs';
+        document.getElementById('val-wage').innerText = '$' + wage;
+        document.getElementById('val-cost').innerText = '$' + cost;
+
+        const grossMonthlyLaborValue = hours * wage * team * 4; 
+        const netMonthlySavings = grossMonthlyLaborValue - cost;
+        const annualValue = netMonthlySavings * 12;
+        const roiMultiplier = cost > 0 ? (grossMonthlyLaborValue / cost).toFixed(1) : 0;
+
+        const mode = document.getElementById('targetVariable').value;
+
+        if (mode === 'savings') {
+            document.getElementById('main-display-value').innerText = netMonthlySavings > 0 ? '$' + netMonthlySavings.toLocaleString() : '$0';
+            document.getElementById('sub-val-1').innerText = annualValue > 0 ? '$' + annualValue.toLocaleString() : '$0';
+            document.getElementById('sub-val-2').innerText = roiMultiplier + 'x';
+
+            const percentage = Math.min((netMonthlySavings / 15000) * 100, 100);
+            document.getElementById('barFill').style.width = Math.max(percentage, 0) + '%';
+            
+        } else if (mode === 'payback') {
+            const monthsToPayback = grossMonthlyLaborValue > 0 ? (cost / grossMonthlyLaborValue).toFixed(2) : 0;
+            const efficiencyGain = ((hours / 40) * 100).toFixed(0);
+
+            document.getElementById('main-display-value').innerText = monthsToPayback + ' Months';
+            document.getElementById('sub-val-1').innerText = '$' + grossMonthlyLaborValue.toLocaleString();
+            document.getElementById('sub-val-2').innerText = efficiencyGain + '%';
+
+            const barPercentage = Math.min((efficiencyGain * 5), 100); 
+            document.getElementById('barFill').style.width = barPercentage + '%';
+        }
+    }
+
+    function validateEmail() {
+        const email = document.getElementById('leadEmail').value;
+        const submitBtn = document.getElementById('submitBtn');
+        // Simple standard email regex check
+        const isValid = /^[^@]+@[^@]+\.[^@]+$/.test(email);
+        
+        submitBtn.disabled = !isValid;
+    }
+
+    function handleSubmit() {
+        const email = document.getElementById('leadEmail').value;
+        alert("Lead Captured Successfully! Simulation details mapped for email: " + email);
+        // This is where real APIs connect to funnel databases later.
+    }
+
+    window.onload = handleModeChange;
+</script>
+
+</body>
+</html>
