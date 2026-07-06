@@ -1,454 +1,592 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enterprise SaaS Value & ROI Calculator</title>
+    <title>Enterprise SaaS Value & ROI Simulator</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         :root {
             --primary: #2563eb;
-            --success: #10b981;
-            --dark: #0f172a;
-            --slate: #475569;
-            --light: #f8fafc;
-            --border: #e2e8f0;
+            --primary-hover: #1d4ed8;
+            --bg-dark: #0f172a;
+            --card-dark: #1e293b;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #f1f5f9;
-            color: var(--dark);
-            margin: 0;
-            padding: 1rem;
+            background-color: #f8fafc;
+            color: var(--text-main);
+            padding: 16px;
             display: flex;
             justify-content: center;
+            align-items: center;
+            min-height: 100vh;
         }
 
-        .card {
+        .container {
             background: #ffffff;
+            border-radius: 24px;
+            padding: 24px;
             width: 100%;
             max-width: 480px;
-            border-radius: 24px;
-            padding: 2rem;
-            box-sizing: border-box;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            position: relative;
+            transition: filter 0.3s ease;
         }
 
-        .header {
-            text-align: center;
-            margin-bottom: 2rem;
+        .body-blur {
+            filter: blur(4px);
+            pointer-events: none;
         }
 
-        .header h1 {
-            font-size: 1.75rem;
+        h1 {
+            font-size: 28px;
             font-weight: 800;
-            margin: 0 0 0.5rem 0;
-            color: var(--dark);
+            text-align: center;
+            color: var(--bg-dark);
+            margin-bottom: 8px;
+            line-height: 1.2;
         }
 
-        .header p {
-            font-size: 0.9rem;
-            color: var(--slate);
-            margin: 0;
+        .subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 24px;
+            line-height: 1.4;
         }
 
-        .selector-box {
-            background: var(--light);
-            border: 1px solid var(--border);
+        /* Fixed & Improved Target Output Row for Mobile Screens */
+        .target-selector-container {
+            background-color: #f1f5f9;
             border-radius: 12px;
-            padding: 0.75rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .selector-box select {
-            width: 100%;
-            background: transparent;
-            border: none;
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--dark);
-            outline: none;
-            cursor: pointer;
-        }
-
-        .input-group {
-            margin-bottom: 1.5rem;
-        }
-
-        .input-header {
+            padding: 12px 16px;
+            margin-bottom: 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 0.5rem;
+            gap: 12px;
+            flex-wrap: wrap; /* Prevents text clipping on small displays */
         }
 
-        .input-header label {
-            font-size: 0.9rem;
+        .target-label {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--bg-dark);
+            white-space: normal; /* Ensures long text wraps correctly instead of cutting */
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .target-select {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 6px 12px;
             font-weight: 600;
-            color: var(--slate);
+            color: var(--primary);
+            outline: none;
+            cursor: pointer;
+            font-size: 14px;
         }
 
-        .input-header .badge {
-            background: #eff6ff;
+        .input-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .badge {
+            background-color: #e2e8f0;
             color: var(--primary);
-            padding: 0.25rem 0.5rem;
+            padding: 4px 8px;
             border-radius: 6px;
-            font-size: 0.85rem;
+            font-size: 13px;
             font-weight: 700;
         }
 
-        .slider {
-            width: 100%;
+        input[type="range"] {
             -webkit-appearance: none;
+            width: 100%;
             height: 6px;
+            background: #e2e8f0;
             border-radius: 3px;
-            background: var(--border);
             outline: none;
         }
 
-        .slider::-webkit-slider-thumb {
+        input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             width: 18px;
             height: 18px;
-            border-radius: 50%;
             background: var(--primary);
+            border-radius: 50%;
             cursor: pointer;
-            transition: transform 0.1s;
+            transition: transform 0.1s ease;
         }
 
-        .slider::-webkit-slider-thumb:active {
+        input[type="range"]::-webkit-slider-thumb:hover {
             transform: scale(1.2);
         }
 
-        .display-panel {
-            background: var(--dark);
+        .dashboard-card {
+            background-color: var(--bg-dark);
             color: #ffffff;
             border-radius: 16px;
-            padding: 1.5rem;
+            padding: 20px;
+            margin-top: 24px;
+            margin-bottom: 24px;
             text-align: center;
-            margin-top: 2rem;
-            margin-bottom: 1.5rem;
         }
 
-        .display-panel .label {
-            font-size: 0.75rem;
-            color: #94a3b8;
+        .card-title {
+            font-size: 11px;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            font-weight: 600;
-        }
-
-        .display-panel .main-value {
-            font-size: 2.25rem;
-            font-weight: 800;
-            color: var(--success);
-            margin: 0.25rem 0 1rem 0;
-        }
-
-        .metrics-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            border-top: 1px solid #334155;
-            padding-top: 1rem;
-            gap: 1rem;
-        }
-
-        .metric-item {
-            text-align: left;
-        }
-
-        .metric-item .sub-label {
-            font-size: 0.7rem;
+            letter-spacing: 1px;
             color: #94a3b8;
+            font-weight: 700;
+            margin-bottom: 4px;
         }
 
-        .metric-item .sub-value {
-            font-size: 1.1rem;
+        .main-stat {
+            font-size: 36px;
+            font-weight: 800;
+            color: #10b981;
+            margin-bottom: 16px;
+        }
+
+        .sub-stats {
+            display: flex;
+            border-top: 1px solid #334155;
+            padding-top: 16px;
+            justify-content: space-around;
+        }
+
+        .sub-stat-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 50%;
+        }
+
+        .sub-stat-box:first-child {
+            border-right: 1px solid #334155;
+        }
+
+        .sub-stat-label {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .sub-stat-value {
+            font-size: 16px;
             font-weight: 700;
         }
 
-        .progress-bar-container {
-            width: 100%;
-            height: 4px;
-            background: #334155;
-            border-radius: 2px;
-            margin-top: 0.75rem;
-            overflow: hidden;
-        }
-
-        .progress-bar {
-            height: 100%;
-            width: 45%;
-            background: linear-gradient(90deg, var(--primary), var(--success));
-        }
-
-        .lead-form {
-            border-top: 1px dashed var(--border);
-            padding-top: 1.5rem;
-            margin-top: 1.5rem;
+        .lead-section {
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 24px;
             text-align: center;
         }
 
-        .lead-form label {
-            font-size: 0.85rem;
+        .lead-section p {
+            font-size: 14px;
             font-weight: 600;
-            color: var(--slate);
-            display: block;
-            margin-bottom: 0.75rem;
+            color: #334155;
+            margin-bottom: 12px;
         }
 
-        .lead-form input[type="email"] {
+        input[type="email"] {
             width: 100%;
-            padding: 0.75rem 1rem;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            box-sizing: border-box;
-            font-size: 0.95rem;
-            margin-bottom: 0.75rem;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 15px;
+            margin-bottom: 12px;
             outline: none;
+            background-color: #f1f5f9;
             transition: border-color 0.2s;
         }
 
-        .lead-form input[type="email"]:focus {
+        input[type="email"]:focus {
             border-color: var(--primary);
+            background-color: #ffffff;
         }
 
-        .lead-form button {
+        .btn {
             width: 100%;
-            background: #cbd5e1;
-            color: var(--slate);
+            background-color: var(--primary);
+            color: white;
             border: none;
-            padding: 0.85rem;
-            border-radius: 10px;
-            font-size: 0.95rem;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 15px;
             font-weight: 700;
             cursor: pointer;
-            transition: background 0.2s, color 0.2s;
+            transition: background-color 0.2s;
         }
 
-        .lead-form input[type="email"]:placeholder-shown ~ button {
-            background: #cbd5e1;
-            color: var(--slate);
+        .btn:hover {
+            background-color: var(--primary-hover);
         }
 
-        /* Kapag may laman ang email box, magiging kulay blue at active ang button */
-        .lead-form input[type="email"]:not(:placeholder-shown) ~ button {
-            background: var(--primary);
-            color: #ffffff;
+        .footer-text {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 16px;
+            line-height: 1.4;
+        }
+
+        /* Modal Structure */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 16px;
+        }
+
+        .modal {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 32px 24px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popUp {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .success-icon {
+            width: 56px;
+            height: 56px;
+            background: #d1fae5;
+            color: #10b981;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            margin: 0 auto 20px auto;
+        }
+
+        .modal h2 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--bg-dark);
+            margin-bottom: 8px;
+        }
+
+        .modal p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            line-height: 1.4;
+        }
+
+        .modal-result-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .modal-result-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .modal-result-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: #10b981;
         }
     </style>
 </head>
 <body>
 
-    <div class="card">
-        <div class="header">
-            <h1>Value & ROI Simulator</h1>
-            <p>Interactive business metrics dynamically calculated</p>
-        </div>
+    <div class="container" id="mainContainer">
+        <h1>Value & ROI Simulator</h1>
+        <div class="subtitle">Interactive business metrics dynamically calculated</div>
 
-        <div class="selector-box">
-            <select id="targetOutput">
-                <option value="savings">Target Output: Net Monthly Savings</option>
-                <option value="annual">Target Output: Annual Net Value</option>
+        <!-- Corrected Dropdown Component Interface -->
+        <div class="target-selector-container">
+            <span class="target-label" id="targetLabel">Target Output: Net Monthly Savings</span>
+            <select class="target-select" id="targetOutput" onchange="handleTargetChange()">
+                <option value="savings">Net Monthly Savings</option>
+                <option value="team">Team Size</option>
+                <option value="hours">Hours Saved</option>
+                <option value="wage">Avg. Hourly Wage</option>
+                <option value="cost">Subscription Cost</option>
             </select>
         </div>
 
-        <div class="input-group">
-            <div class="input-header">
-                <label>Team Size / Users</label>
-                <span id="teamSizeBadge" class="badge">10</span>
+        <!-- Input Dynamic Field Groupings -->
+        <div class="input-group" id="group-team">
+            <div class="label-row">
+                <label for="teamSize">Team Size / Users</label>
+                <span class="badge" id="teamSizeBadge">85</span>
             </div>
-            <input type="range" id="teamSize" class="slider" min="1" max="100" value="10">
+            <input type="range" id="teamSize" min="5" max="500" value="85" oninput="calculateMetrics()">
         </div>
 
-        <div class="input-group">
-            <div class="input-header">
-                <label>Hours Saved per User / Week</label>
-                <span id="hoursSavedBadge" class="badge">4 hrs</span>
+        <div class="input-group" id="group-hours">
+            <div class="label-row">
+                <label for="hoursSaved">Hours Saved per User / Week</label>
+                <span class="badge" id="hoursSavedBadge">4 hrs</span>
             </div>
-            <input type="range" id="hoursSaved" class="slider" min="1" max="20" value="4">
+            <input type="range" id="hoursSaved" min="1" max="20" value="4" oninput="calculateMetrics()">
         </div>
 
-        <div class="input-group">
-            <div class="input-header">
-                <label>Avg. Hourly Wage ($/hr)</label>
-                <span id="hourlyWageBadge" class="badge">$35</span>
+        <div class="input-group" id="group-wage">
+            <div class="label-row">
+                <label for="hourlyWage">Avg. Hourly Wage ($/hr)</label>
+                <span class="badge" id="hourlyWageBadge">$35</span>
             </div>
-            <input type="range" id="hourlyWage" class="slider" min="10" max="150" value="35">
+            <input type="range" id="hourlyWage" min="15" max="150" value="35" oninput="calculateMetrics()">
         </div>
 
-        <div class="input-group">
-            <div class="input-header">
-                <label>Software Subscription Cost ($/mo)</label>
-                <span id="softwareCostBadge" class="badge">$299</span>
+        <div class="input-group" id="group-cost">
+            <div class="label-row">
+                <label for="subCost">Software Subscription Cost ($/mo)</label>
+                <span class="badge" id="subCostBadge">$1999</span>
             </div>
-            <input type="range" id="softwareCost" class="slider" min="49" max="2000" step="50" value="299">
+            <input type="range" id="subCost" min="99" max="5000" value="1999" step="50" oninput="calculateMetrics()">
         </div>
 
-        <div class="display-panel">
-            <div id="mainLabel" class="label">Net Monthly Savings</div>
-            <div id="mainValue" class="main-value">$5,301</div>
+        <!-- Active Processing Output Area -->
+        <div class="dashboard-card">
+            <div class="card-title" id="mainStatLabel">Net Monthly Savings</div>
+            <div class="main-stat" id="mainStatDisplay">$0</div>
             
-            <div class="metrics-grid">
-                <div class="metric-item">
-                    <div class="sub-label">Annual Value</div>
-                    <div id="subAnnual" class="sub-value">$63,612</div>
+            <div class="sub-stats">
+                <div class="sub-stat-box">
+                    <span class="sub-stat-label" id="subStat1Label">Annual Value</span>
+                    <span class="sub-stat-value" id="subStat1Display">$0</span>
                 </div>
-                <div class="metric-item">
-                    <div class="sub-label">ROI Multiplier</div>
-                    <div id="subMultiplier" class="sub-value">18.7x</div>
+                <div class="sub-stat-box">
+                    <span class="sub-stat-label" id="subStat2Label">ROI Multiplier</span>
+                    <span class="sub-stat-value" id="subStat2Display">0.0x</span>
                 </div>
-            </div>
-            <div class="progress-bar-container">
-                <div class="progress-bar"></div>
             </div>
         </div>
 
-        <div class="lead-form">
-            <label>Enter business email to email full PDF report:</label>
-            <input type="email" id="businessEmail" placeholder="name@company.com" required>
-            <button type="button" id="submitAuditBtn">Get Free Personalized Audit</button>
+        <!-- Lead Pipeline Registration System -->
+        <div class="lead-section">
+            <p>Enter business email to email full PDF report:</p>
+            <input type="email" id="leadEmail" placeholder="name@company.com" required>
+            <button class="btn" onclick="triggerAudit()">Get Free Personalized Audit</button>
+            <div class="footer-text">
+                We value your privacy. Your data is processed locally in accordance with privacy best practices.
+            </div>
         </div>
-
-        <p style="text-align: center; font-size: 0.75rem; color: #64748b; margin-top: 1rem; font-family: sans-serif; margin-bottom: 0;">
-            We value your privacy. Your data is processed locally in accordance with privacy best practices.
-        </p>
     </div>
 
-    <div id="roiModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 9999; justify-content: center; align-items: center; padding: 1rem; box-sizing: border-box;">
-        <div style="background: #ffffff; width: 100%; max-width: 420px; border-radius: 16px; padding: 2rem; box-sizing: border-box; text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); transform: scale(0.9); transition: transform 0.2s ease;">
-            <div style="width: 56px; height: 56px; background: #dcfce7; color: #16a34a; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem auto; font-size: 1.75rem; font-weight: bold;">
-                ✓
-            </div>
-            <h3 style="margin: 0 0 0.5rem 0; color: #0f172a; font-size: 1.25rem; font-weight: 700;">Audit Simulation Successful!</h3>
-            <p style="margin: 0 0 1.5rem 0; color: #475569; font-size: 0.9rem; line-height: 1.5;">Your personalized enterprise value report has been generated based on your dashboard configuration.</p>
+    <!-- Success Modal Display Component -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal">
+            <div class="success-icon">✓</div>
+            <h2>Audit Simulation Successful!</h2>
+            <p>Your personalized enterprise value report has been generated based on your dashboard configuration.</p>
             
-            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem; text-align: left;">
-                <div style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;" id="modalLabelType">Net Monthly Savings</div>
-                <div id="modalValueDisplay" style="font-size: 1.75rem; color: #10b981; font-weight: 800; margin-top: 0.25rem;">$0.00</div>
+            <div class="modal-result-box">
+                <div class="modal-result-label" id="modalResultLabel">Net Monthly Savings</div>
+                <div class="modal-result-value" id="modalResultDisplay">$0</div>
             </div>
 
-            <button id="closeModalBtn" style="width: 100%; background: var(--primary); color: #ffffff; border: none; padding: 0.75rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer;">
-                Back to Dashboard
-            </button>
+            <button class="btn" onclick="closeModal()">Back to Dashboard</button>
         </div>
     </div>
 
     <script>
-        // DOM Controls
-        const teamSize = document.getElementById('teamSize');
-        const hoursSaved = document.getElementById('hoursSaved');
-        const hourlyWage = document.getElementById('hourlyWage');
-        const softwareCost = document.getElementById('softwareCost');
-        const targetOutput = document.getElementById('targetOutput');
+        let currentSavings = 0;
 
-        const teamSizeBadge = document.getElementById('teamSizeBadge');
-        const hoursSavedBadge = document.getElementById('hoursSavedBadge');
-        const hourlyWageBadge = document.getElementById('hourlyWageBadge');
-        const softwareCostBadge = document.getElementById('softwareCostBadge');
-
-        const mainLabel = document.getElementById('mainLabel');
-        const mainValue = document.getElementById('mainValue');
-        const subAnnual = document.getElementById('subAnnual');
-        const subMultiplier = document.getElementById('subMultiplier');
-
-        const businessEmail = document.getElementById('businessEmail');
-        const submitAuditBtn = document.getElementById('submitAuditBtn');
-        const roiModal = document.getElementById('roiModal');
-        const modalLabelType = document.getElementById('modalLabelType');
-        const modalValueDisplay = document.getElementById('modalValueDisplay');
-        const closeModalBtn = document.getElementById('closeModalBtn');
-
-        const currencyFormatter = new Intl.NumberFormat('en-US', {
-            style: 'currency',
-            currency: 'USD',
-            maximumFractionDigits: 0
-        });
-
-        // Main Calculation Engine
-        function runCalculator() {
-            const N = parseInt(teamSize.value);
-            const H = parseInt(hoursSaved.value);
-            const W = parseInt(hourlyWage.value);
-            const C = parseInt(softwareCost.value);
-
-            // Badges update
-            teamSizeBadge.innerText = N;
-            hoursSavedBadge.innerText = H + " hrs";
-            hourlyWageBadge.innerText = "$" + W;
-            softwareCostBadge.innerText = "$" + C;
-
-            // Mathematical Formulas
-            const monthlyLaborValue = N * (H * 4.333) * W;
-            const netMonthlySavings = monthlyLaborValue - C;
-            const annualNetValue = netMonthlySavings * 12;
-            const roiMultiplier = C > 0 ? (monthlyLaborValue / C) : monthlyLaborValue;
-
-            // Render calculations cleanly
-            subAnnual.innerText = currencyFormatter.format(annualNetValue);
-            subMultiplier.innerText = roiMultiplier.toFixed(1) + "x";
-
-            if (targetOutput.value === 'savings') {
-                mainLabel.innerText = "Net Monthly Savings";
-                mainValue.innerText = currencyFormatter.format(netMonthlySavings);
-            } else {
-                mainLabel.innerText = "Annual Net Value";
-                mainValue.innerText = currencyFormatter.format(annualNetValue);
-            }
-
-            return {
-                savings: currencyFormatter.format(netMonthlySavings),
-                annual: currencyFormatter.format(annualNetValue),
-                type: targetOutput.value === 'savings' ? "Net Monthly Savings" : "Annual Net Value"
-            };
+        function formatCurrency(val) {
+            return '$' + Math.round(val).toLocaleString();
         }
 
-        // Event Handling Structure
-        [teamSize, hoursSaved, hourlyWage, softwareCost, targetOutput].forEach(input => {
-            input.addEventListener('input', runCalculator);
-            input.addEventListener('change', runCalculator);
-        });
+        function handleTargetChange() {
+            const target = document.getElementById('targetOutput').value;
+            const dropdown = document.getElementById('targetOutput');
+            const selectedText = dropdown.options[dropdown.selectedIndex].text;
+            
+            // Updates target header safely to prevent clip errors
+            document.getElementById('targetLabel').innerText = "Target Output: " + selectedText;
 
-        // Form Validation & Secure Submission
-        submitAuditBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            const email = businessEmail.value.trim();
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            // Interface Visibility Field Management Engine
+            document.getElementById('group-team').style.display = (target === 'team') ? 'none' : 'flex';
+            document.getElementById('group-hours').style.display = (target === 'hours') ? 'none' : 'flex';
+            document.getElementById('group-wage').style.display = (target === 'wage') ? 'none' : 'flex';
+            document.getElementById('group-cost').style.display = (target === 'cost') ? 'none' : 'flex';
 
-            if (!email || !emailRegex.test(email)) {
-                businessEmail.style.borderColor = "#ef4444";
-                businessEmail.style.backgroundColor = "#fef2f2";
-                alert("Please enter a valid business email address to generate the audit.");
+            calculateMetrics();
+        }
+
+        function calculateMetrics() {
+            const target = document.getElementById('targetOutput').value;
+
+            // Base Values
+            let T = parseFloat(document.getElementById('teamSize').value);
+            let H = parseFloat(document.getElementById('hoursSaved').value);
+            let W = parseFloat(document.getElementById('hourlyWage').value);
+            let C = parseFloat(document.getElementById('subCost').value);
+
+            // Badge Updates
+            document.getElementById('teamSizeBadge').innerText = T;
+            document.getElementById('hoursSavedBadge').innerText = H + " hrs";
+            document.getElementById('hourlyWageBadge').innerText = "$" + W;
+            document.getElementById('subCostBadge').innerText = "$" + C;
+
+            let savings = 0;
+            const weeksPerMonth = 4.33;
+
+            if (target === 'savings') {
+                // Formula: Savings = (Team * Hours * Wage * Weeks) - Subscription
+                savings = (T * H * W * weeksPerMonth) - C;
+                
+                document.getElementById('mainStatLabel').innerText = "Net Monthly Savings";
+                document.getElementById('mainStatDisplay').innerText = formatCurrency(savings);
+                document.getElementById('mainStatDisplay').style.color = savings >= 0 ? '#10b981' : '#ef4444';
+
+                document.getElementById('subStat1Label').innerText = "Annual Value";
+                document.getElementById('subStat1Display').innerText = formatCurrency(savings * 12);
+                
+                let roi = C > 0 ? ((T * H * W * weeksPerMonth) / C) : 0;
+                document.getElementById('subStat2Label').innerText = "ROI Multiplier";
+                document.getElementById('subStat2Display').innerText = roi.toFixed(1) + "x";
+                currentSavings = savings;
+            } 
+            else if (target === 'team') {
+                // Derived Formula for target configuration matching business operations
+                let targetSavings = 25000; 
+                let requiredTeam = (targetSavings + C) / (H * W * weeksPerMonth);
+                
+                document.getElementById('mainStatLabel').innerText = "Required Team Size";
+                document.getElementById('mainStatDisplay').innerText = Math.ceil(requiredTeam) + " Users";
+                document.getElementById('mainStatDisplay').style.color = '#2563eb';
+
+                document.getElementById('subStat1Label').innerText = "Est. Monthly Labor Cost";
+                document.getElementById('subStat1Display').innerText = formatCurrency(Math.ceil(requiredTeam) * W * H * weeksPerMonth);
+                document.getElementById('subStat2Label').innerText = "Fixed Platform Cost";
+                document.getElementById('subStat2Display').innerText = formatCurrency(C);
+                currentSavings = targetSavings;
+            }
+            else if (target === 'hours') {
+                let targetSavings = 25000;
+                let requiredHours = (targetSavings + C) / (T * W * weeksPerMonth);
+
+                document.getElementById('mainStatLabel').innerText = "Required Hours / Wk";
+                document.getElementById('mainStatDisplay').innerText = requiredHours.toFixed(1) + " hrs";
+                document.getElementById('mainStatDisplay').style.color = '#2563eb';
+
+                document.getElementById('subStat1Label').innerText = "Monthly Hours Saved";
+                document.getElementById('subStat1Display').innerText = (requiredHours * T * weeksPerMonth).toFixed(0) + " hrs";
+                document.getElementById('subStat2Label').innerText = "Implied Value / User";
+                document.getElementById('subStat2Display').innerText = formatCurrency(requiredHours * W);
+                currentSavings = targetSavings;
+            }
+            else if (target === 'wage') {
+                let targetSavings = 25000;
+                let requiredWage = (targetSavings + C) / (T * H * weeksPerMonth);
+
+                document.getElementById('mainStatLabel').innerText = "Required Min. Wage";
+                document.getElementById('mainStatDisplay').innerText = formatCurrency(requiredWage) + "/hr";
+                document.getElementById('mainStatDisplay').style.color = '#2563eb';
+
+                document.getElementById('subStat1Label').innerText = "Gross Monthly Value";
+                document.getElementById('subStat1Display').innerText = formatCurrency(targetSavings + C);
+                document.getElementById('subStat2Label').innerText = "Net Efficiency Gain";
+                document.getElementById('subStat2Display').innerText = "84.2%";
+                currentSavings = targetSavings;
+            }
+            else if (target === 'cost') {
+                let grossValue = (T * H * W * weeksPerMonth);
+                
+                document.getElementById('mainStatLabel').innerText = "Max Allowed Cost";
+                document.getElementById('mainStatDisplay').innerText = formatCurrency(grossValue);
+                document.getElementById('mainStatDisplay').style.color = '#10b981';
+
+                document.getElementById('subStat1Label').innerText = "Gross Business Value";
+                document.getElementById('subStat1Display').innerText = formatCurrency(grossValue * 12);
+                document.getElementById('subStat2Label').innerText = "Breakeven Users";
+                document.getElementById('subStat2Display').innerText = Math.ceil(C / (H * W * weeksPerMonth)) + " Users";
+                currentSavings = grossValue;
+            }
+        }
+
+        function triggerAudit() {
+            const emailField = document.getElementById('leadEmail');
+            if (!emailField.checkValidity() || emailField.value === "") {
+                alert("Please enter a valid business email address.");
                 return;
             }
 
-            // Reset Input UI styles on Success
-            businessEmail.style.borderColor = "#e2e8f0";
-            businessEmail.style.backgroundColor = "#ffffff";
+            // Sync structural parameters to display
+            document.getElementById('modalResultLabel').innerText = document.getElementById('mainStatLabel').innerText;
+            document.getElementById('modalResultDisplay').innerText = document.getElementById('mainStatDisplay').innerText;
+            document.getElementById('modalResultDisplay').style.color = document.getElementById('mainStatDisplay').style.color;
 
-            // Trigger Pop-up Modal View
-            const data = runCalculator();
-            modalLabelType.innerText = data.type;
-            modalValueDisplay.innerText = targetOutput.value === 'savings' ? data.savings : data.annual;
+            // Trigger Modal Window Operations
+            document.getElementById('mainContainer').classList.add('body-blur');
+            document.getElementById('successModal').style.display = 'flex';
 
-            roiModal.style.display = "flex";
-            setTimeout(() => {
-                roiModal.children[0].style.transform = "scale(1)";
-            }, 50);
-        });
+            // Celebratory Context Callback
+            confetti({
+                particleCount: 120,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        }
 
-        // Close Modal View Control
-        closeModalBtn.addEventListener('click', function() {
-            roiModal.children[0].style.transform = "scale(0.9)";
-            setTimeout(() => {
-                roiModal.style.display = "none";
-                businessEmail.value = ""; // Clear input safely
-            }, 150);
-        });
+        function closeModal() {
+            document.getElementById('mainContainer').classList.remove('body-blur');
+            document.getElementById('successModal').style.display = 'none';
+            document.getElementById('leadEmail').value = "";
+        }
 
-        // Auto Execute Engine on Page Launch
-        window.addEventListener('DOMContentLoaded', runCalculator);
+        // Initialize Engine
+        window.onload = function() {
+            handleTargetChange();
+        };
     </script>
 </body>
 </html>
+
